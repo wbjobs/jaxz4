@@ -7,10 +7,12 @@ package com.wip.service.site.impl;
 
 import com.github.pagehelper.PageHelper;
 import com.wip.constant.Types;
+import com.wip.constant.WebConst;
 import com.wip.dao.AttAchDao;
 import com.wip.dao.CommentDao;
 import com.wip.dao.ContentDao;
 import com.wip.dao.MetaDao;
+import com.wip.dto.MetaDto;
 import com.wip.dto.StatisticsDto;
 import com.wip.dto.cond.CommentCond;
 import com.wip.dto.cond.ContentCond;
@@ -23,7 +25,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class SiteServiceImpl implements SiteService {
@@ -93,6 +99,29 @@ public class SiteServiceImpl implements SiteService {
         rs.setLinks(links);
         rs.setAttachs(attAches);
         LOGGER.debug("Exit recentStatistics method");
+        return rs;
+    }
+
+    @Override
+    @Cacheable(value = "siteCache", key = "'tags_' + #p0")
+    public List<MetaDto> getTags(int limit) {
+        LOGGER.debug("Enter getTags method: limit={}", limit);
+        if (limit < 1 || limit > WebConst.MAX_POSTS) {
+            limit = 30;
+        }
+        // 取出所有标签，并通过关联表(t_relationships)统计每个标签关联的文章数
+        Map<String, Object> paraMap = new HashMap<>();
+        paraMap.put("type", Types.TAG.getType());
+        paraMap.put("order", "count desc, a.mid desc");
+        paraMap.put("limit", WebConst.MAX_POSTS);
+        List<MetaDto> metas = metaDao.selectFromSql(paraMap);
+        // 过滤掉没有文章的空标签，按文章数从高到低排序，最多取 limit 个
+        List<MetaDto> rs = metas.stream()
+                .filter(meta -> meta.getCount() > 0)
+                .sorted(Comparator.comparingInt(MetaDto::getCount).reversed())
+                .limit(limit)
+                .collect(Collectors.toList());
+        LOGGER.debug("Exit getTags method");
         return rs;
     }
 }

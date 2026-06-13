@@ -31,6 +31,22 @@
                         </a>
                     </div>
                 </nav>
+                <!--标签云-->
+                <div class="links-of-blogroll motion-element links-of-blogroll-inline tagcloud"
+                     th:if="${session.tags != null and !session.tags.isEmpty()}">
+                    <div class="links-of-blogroll-title">
+                        <i class="fa fa-fw fa-tags"></i>
+                        标签云
+                    </div>
+                    <a class="tagcloud-item"
+                       th:each="tag : ${session.tags}"
+                       th:if="${tag.count > 0}"
+                       th:href="@{'/tags/' + ${tag.name}}"
+                       th:title="${tag.name} + ' (' + ${tag.count} + ')'"
+                       th:text="${tag.name}"
+                       th:style="'display:inline-block; margin:4px 6px; line-height:1.2; font-size:' + ${T(java.lang.Math).round(12 + (tag.count - 1) * 18.0 / (session.tags[0].count > 1 ? session.tags[0].count - 1 : 1))} + 'px'">
+                    </a>
+                </div>
                 <div class="links-of-author motion-element">
                     <th:block th:each="index : ${commons.social()}">
                         <th:block th:if="${index.value} != null and ${index.value} != ''">

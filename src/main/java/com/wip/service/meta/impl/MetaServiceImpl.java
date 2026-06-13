@@ -99,7 +99,7 @@ public class MetaServiceImpl implements MetaService {
 
     @Override
     @Transactional
-    @CacheEvict(value = {"metaCaches","metaCache"}, allEntries = true, beforeInvocation = true)
+    @CacheEvict(value = {"metaCaches","metaCache","siteCache"}, allEntries = true, beforeInvocation = true)
     public void addMetas(Integer cid, String names, String type) {
         if (null == cid)
             throw BusinessException.withErrorCode(ErrorConstant.Common.PARAM_IS_EMPTY);
@@ -113,7 +113,7 @@ public class MetaServiceImpl implements MetaService {
     }
 
     @Override
-    @CacheEvict(value = {"metaCaches","metaCache"}, allEntries = true,beforeInvocation = true)
+    @CacheEvict(value = {"metaCaches","metaCache","siteCache"}, allEntries = true,beforeInvocation = true)
     public void saveOrUpdate(Integer cid, String name, String type) {
         MetaCond metaCond = new MetaCond();
         metaCond.setName(name);
@@ -149,7 +149,7 @@ public class MetaServiceImpl implements MetaService {
 
     @Override
     @Transactional
-    @CacheEvict(value = {"metaCaches","metaCache"}, allEntries = true, beforeInvocation = true)
+    @CacheEvict(value = {"metaCaches","metaCache","siteCache"}, allEntries = true, beforeInvocation = true)
     public void addMea(MetaDomain meta) {
         if (null == meta)
             throw BusinessException.withErrorCode(ErrorConstant.Common.PARAM_IS_EMPTY);
@@ -158,7 +158,7 @@ public class MetaServiceImpl implements MetaService {
 
     @Override
     @Transactional
-    @CacheEvict(value = {"metaCaches", "metaCache"}, allEntries = true, beforeInvocation = true)
+    @CacheEvict(value = {"metaCaches", "metaCache", "siteCache"}, allEntries = true, beforeInvocation = true)
     public void updateMeta(MetaDomain meta) {
         if (null == meta || null == meta.getMid())
             throw BusinessException.withErrorCode(ErrorConstant.Common.PARAM_IS_EMPTY);
@@ -183,6 +183,7 @@ public class MetaServiceImpl implements MetaService {
 
     @Override
     @Transactional
+    @CacheEvict(value = {"metaCaches","metaCache","siteCache"}, allEntries = true, beforeInvocation = true)
     public void deleteMetaById(Integer mid) {
         if (null == mid)
             throw BusinessException.withErrorCode(ErrorConstant.Common.PARAM_IS_EMPTY);

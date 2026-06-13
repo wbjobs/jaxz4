@@ -5,6 +5,7 @@
  **/
 package com.wip.service.site;
 
+import com.wip.dto.MetaDto;
 import com.wip.dto.StatisticsDto;
 import com.wip.model.CommentDomain;
 import com.wip.model.ContentDomain;
@@ -35,4 +36,11 @@ public interface SiteService {
      * @return
      */
     StatisticsDto getStatistics();
+
+    /**
+     * 获取标签云数据（每个标签带关联的文章数），按文章数从高到低排序，过滤掉没有文章的空标签
+     * @param limit 最多返回的标签数量
+     * @return
+     */
+    List<MetaDto> getTags(int limit);
 }

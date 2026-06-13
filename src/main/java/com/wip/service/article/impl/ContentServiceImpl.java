@@ -118,7 +118,7 @@ public class ContentServiceImpl implements ContentService {
 
     @Override
     @Transactional
-    @CacheEvict(value = {"articleCache","articleCaches"},allEntries = true, beforeInvocation = true)
+    @CacheEvict(value = {"articleCache","articleCaches","siteCache"},allEntries = true, beforeInvocation = true)
     public void deleteArticleById(Integer cid) {
         if (null == cid)
             throw BusinessException.withErrorCode(ErrorConstant.Common.PARAM_IS_EMPTY);
