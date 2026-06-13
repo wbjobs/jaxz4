@@ -178,4 +178,16 @@
             #{param.cid, jdbcType=INTEGER}
         </foreach>
     </select>
+
+    <!--获取归档用的所有已发布文章（按created倒序）-->
+    <select id="getArticlesForArchive" resultType="com.wip.model.ContentDomain">
+        SELECT
+          <include refid="BASE_COLUMN"/>
+        FROM
+          <include refid="BASE_TABLE"/> AS c
+        WHERE
+          c.type = 'post'
+          AND c.status = 'publish'
+        ORDER BY c.created DESC
+    </select>
 </mapper>

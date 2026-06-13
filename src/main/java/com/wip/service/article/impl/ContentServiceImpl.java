@@ -13,6 +13,7 @@ import com.wip.constant.WebConst;
 import com.wip.dao.CommentDao;
 import com.wip.dao.ContentDao;
 import com.wip.dao.RelationShipDao;
+import com.wip.dto.ArchiveDto;
 import com.wip.dto.cond.ContentCond;
 import com.wip.exception.BusinessException;
 import com.wip.model.CommentDomain;
@@ -21,7 +22,11 @@ import com.wip.model.MetaDomain;
 import com.wip.model.RelationShipDomain;
 import com.wip.service.article.ContentService;
 import com.wip.service.meta.MetaService;
+import com.wip.utils.DateKit;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
@@ -166,5 +171,27 @@ public class ContentServiceImpl implements ContentService {
             return contentDao.getArticleByTags(relationShip);
         }
         return Collections.emptyList();
+    }
+
+    @Override
+    @Cacheable(value = "articleCaches", key = "'archiveList'")
+    public List<ArchiveDto> getArchiveList() {
+        List<ContentDomain> articles = contentDao.getArticlesForArchive();
+        LinkedHashMap<String, ArchiveDto> archiveMap = new LinkedHashMap<>();
+        if (!CollectionUtils.isEmpty(articles)) {
+            for (ContentDomain article : articles) {
+                String yearMonth = DateKit.formatDateByUnixTime(article.getCreated(), "yyyy年MM月");
+                ArchiveDto dto = archiveMap.get(yearMonth);
+                if (dto == null) {
+                    dto = new ArchiveDto();
+                    dto.setYearMonth(yearMonth);
+                    dto.setArticles(new ArrayList<>());
+                    archiveMap.put(yearMonth, dto);
+                }
+                dto.getArticles().add(article);
+                dto.setCount(dto.getArticles().size());
+            }
+        }
+        return new ArrayList<>(archiveMap.values());
     }
 }

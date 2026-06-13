@@ -70,4 +70,10 @@ public interface ContentDao {
      * @return
      */
     List<ContentDomain> getArticleByTags(List<RelationShipDomain> cid);
+
+    /**
+     * 获取归档用的所有已发布文章（按created倒序）
+     * @return
+     */
+    List<ContentDomain> getArticlesForArchive();
 }

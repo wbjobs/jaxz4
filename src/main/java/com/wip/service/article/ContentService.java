@@ -8,6 +8,7 @@ package com.wip.service.article;
 import com.github.pagehelper.PageInfo;
 import com.wip.dto.cond.ContentCond;
 import com.wip.model.ContentDomain;
+import com.wip.dto.ArchiveDto;
 import com.wip.model.MetaDomain;
 
 import java.util.List;
@@ -70,4 +71,10 @@ public interface ContentService {
      * @return
      */
     List<ContentDomain> getArticleByTags(MetaDomain tags);
+
+    /**
+     * 获取按年月分组的归档列表
+     * @return
+     */
+    List<ArchiveDto> getArchiveList();
 }
