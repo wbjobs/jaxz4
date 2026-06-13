@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 @Api("评论相关接口")
 @Controller
@@ -91,5 +92,27 @@ public class CommentController extends BaseController {
             return APIResponse.fail(e.getMessage());
         }
         return APIResponse.success();
+    }
+
+    @ApiOperation("批量操作评论")
+    @PostMapping(value = "/batch")
+    @ResponseBody
+    public APIResponse batchOperate(
+            HttpServletRequest request,
+            @ApiParam(name = "coids", value = "评论主键列表", required = true)
+            @RequestParam(name = "coids", required = true)
+                    List<Integer> coids,
+            @ApiParam(name = "operation", value = "操作类型：approved/not_audit/delete", required = true)
+            @RequestParam(name = "operation", required = true)
+                    String operation
+    ) {
+        try {
+            int success = commentService.batchOperate(coids, operation);
+            return APIResponse.success(success);
+        } catch (Exception e) {
+            e.printStackTrace();
+            LOGGER.error(e.getMessage());
+            return APIResponse.fail(e.getMessage());
+        }
     }
 }

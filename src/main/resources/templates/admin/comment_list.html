@@ -12,9 +12,24 @@
                         <h4 class="page-title">评论管理</h4>
                     </div>
                     <div class="col-md-12">
+                        <div class="m-b-10">
+                            <a href="javascript:void(0)" onclick="batchOperate('approved');"
+                               class="btn btn-success btn-sm waves-effect waves-light">
+                                <i class="fa fa-check-square-o"></i> <span>批量通过</span>
+                            </a>
+                            <a href="javascript:void(0)" onclick="batchOperate('not_audit');"
+                               class="btn btn-default btn-sm waves-effect waves-light">
+                                <i class="fa fa-clock-o"></i> <span>批量设为未审核</span>
+                            </a>
+                            <a href="javascript:void(0)" onclick="batchOperate('delete');"
+                               class="btn btn-danger btn-sm waves-effect waves-light">
+                                <i class="fa fa-trash-o"></i> <span>批量删除</span>
+                            </a>
+                        </div>
                         <table class="table table-striped table-bordered">
                             <thead>
                             <tr>
+                                <th><input type="checkbox" id="checkAll"></th>
                                 <th>评论内容</th>
                                 <th>评论人</th>
                                 <th>评论时间</th>
@@ -27,6 +42,9 @@
                             <tbody>
                             <th:block th:each="comment : ${comments.list}">
                                 <tr th:attr="cid=${comment.coid}">
+                                    <td>
+                                        <input type="checkbox" class="comment-check" th:value="${comment.coid}">
+                                    </td>
                                     <td>
                                         <a th:href="@{${commons.site_url('/detail/')}+${comment.cid}+'#comments-content'}"
                                            target="_blank" th:utext="${commons.article(comment.content)}"></a>
@@ -106,6 +124,55 @@
                             tale.alertOkAndReload('评论状态设置成功');
                         } else {
                             tale.alertError(result.msg || '评论设置失败');
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    $(function () {
+        $('#checkAll').on('click', function () {
+            $('.comment-check').prop('checked', $(this).prop('checked'));
+        });
+    });
+
+    function getCheckedCoids() {
+        var ids = [];
+        $('.comment-check:checked').each(function () {
+            ids.push($(this).val());
+        });
+        return ids;
+    }
+
+    function batchOperate(operation) {
+        var ids = getCheckedCoids();
+        if (ids.length === 0) {
+            tale.alertWarn('请先选择要操作的评论');
+            return;
+        }
+        var titleMap = {
+            'approved': '确定批量通过选中的 ' + ids.length + ' 条评论吗?',
+            'not_audit': '确定将选中的 ' + ids.length + ' 条评论设为未审核吗?',
+            'delete': '确定删除选中的 ' + ids.length + ' 条评论吗?'
+        };
+        tale.alertConfirm({
+            title: titleMap[operation],
+            then: function () {
+                tale.post({
+                    url: '/admin/comments/batch',
+                    data: {coids: ids.join(','), operation: operation},
+                    success: function (result) {
+                        if (result && result.code == 'success') {
+                            var success = result.data;
+                            var failed = ids.length - success;
+                            var msg = '操作完成，成功 ' + success + ' 条';
+                            if (failed > 0) {
+                                msg += '，失败 ' + failed + ' 条';
+                            }
+                            tale.alertOkAndReload(msg);
+                        } else {
+                            tale.alertError(result.msg || '批量操作失败');
                         }
                     }
                 });
