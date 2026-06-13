@@ -41,6 +41,19 @@
                     </div>
                 </article>
                 <div class="post-spread">
+                    <th:block th:if="${relatedArticles != null and !relatedArticles.isEmpty()}">
+                        <div class="related-posts">
+                            <h3 class="dividing">相关推荐</h3>
+                            <ul class="related-posts-list">
+                                <li th:each="related : ${relatedArticles}" class="related-posts-item">
+                                    <a th:href="@{'/detail/'} + ${related.cid}" th:title="${related.title}">
+                                        <span class="related-posts-title" th:text="${related.title}"></span>
+                                        <span class="related-posts-hits" th:text="'热度 ' + ${related.hits}"></span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </th:block>
                 </div>
             </div>
         </div>

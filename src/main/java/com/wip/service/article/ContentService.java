@@ -70,4 +70,13 @@ public interface ContentService {
      * @return
      */
     List<ContentDomain> getArticleByTags(MetaDomain tags);
+
+    /**
+     * 获取相关推荐文章（同标签，排除当前文章，按热度降序）
+     * @param cid 当前文章ID
+     * @param tags 当前文章标签
+     * @param limit 返回数量
+     * @return
+     */
+    List<ContentDomain> getRelatedArticles(Integer cid, String tags, Integer limit);
 }

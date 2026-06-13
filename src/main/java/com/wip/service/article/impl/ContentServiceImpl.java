@@ -21,6 +21,7 @@ import com.wip.model.MetaDomain;
 import com.wip.model.RelationShipDomain;
 import com.wip.service.article.ContentService;
 import com.wip.service.meta.MetaService;
+import java.util.Arrays;
 import java.util.Collections;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -166,5 +167,25 @@ public class ContentServiceImpl implements ContentService {
             return contentDao.getArticleByTags(relationShip);
         }
         return Collections.emptyList();
+    }
+
+    @Override
+    @Cacheable(value = "articleCache", key = "'relatedArticles_' + #p0 + '_' + #p2")
+    public List<ContentDomain> getRelatedArticles(Integer cid, String tags, Integer limit) {
+        // 没有标签的文章不做推荐
+        if (null == cid || StringUtils.isBlank(tags)) {
+            return Collections.emptyList();
+        }
+        if (null == limit || limit < 0 || limit > 10) {
+            limit = 6;
+        }
+        // 拆分标签，匹配任意相同标签的文章
+        List<String> tagList = Arrays.asList(StringUtils.split(tags, ","));
+        if (CollectionUtils.isEmpty(tagList)) {
+            return Collections.emptyList();
+        }
+        // 参考 getNewArticles 用分页插件限制条数，避免全表返回
+        PageHelper.startPage(1, limit);
+        return contentDao.getRelatedArticles(cid, tagList);
     }
 }

@@ -149,6 +149,12 @@ public class HomeController extends BaseController {
         ContentDomain article = contentService.getArticleById(cid);
         request.setAttribute("article", article);
 
+        // 相关推荐：同标签文章按热度降序，没有标签则不展示该模块
+        if (null != article && StringUtils.isNotBlank(article.getTags())) {
+            List<ContentDomain> relatedArticles = contentService.getRelatedArticles(article.getCid(), article.getTags(), 6);
+            request.setAttribute("relatedArticles", relatedArticles);
+        }
+
         // 更新文章的点击量
         this.updateArticleHits(article.getCid(),article.getHits());
         // 获取评论
