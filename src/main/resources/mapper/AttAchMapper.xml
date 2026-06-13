@@ -44,7 +44,7 @@
     </insert>
 
     <!--获取所有的附件信息-->
-    <select id="getAtts" resultType="com.wip.dto.AttAchDto">
+    <select id="getAtts" resultType="com.wip.dto.AttAchDto" parameterType="com.wip.dto.cond.AttAchCond">
         SELECT
             <trim suffix="" suffixOverrides=",">
                 <include refid="BASE_COLUMN"/>
@@ -56,6 +56,11 @@
             <include refid="TABLE_USER"/> AS u
         ON
             aa.authorId = u.uid
+        <where>
+            <if test="ftype != null">
+                AND aa.ftype = #{ftype, jdbcType=VARCHAR}
+            </if>
+        </where>
         ORDER BY
             aa.created DESC
     </select>

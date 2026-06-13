@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn -v)",
+      "Bash(mvn -B -DskipTests compile)",
+      "Bash(powershell -NoProfile -Command \"\\(Test-NetConnection -ComputerName 192.168.0.22 -Port 3306 -WarningAction SilentlyContinue\\).TcpTestSucceeded\" 2>&1)",
+      "Bash(powershell -NoProfile -Command \"\\(Test-NetConnection -ComputerName 127.0.0.1 -Port 3306 -WarningAction SilentlyContinue\\).TcpTestSucceeded\" 2>&1)",
+      "Bash(mysql:*)"
+    ]
+  }
+}

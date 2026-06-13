@@ -6,6 +6,7 @@
 package com.wip.dao;
 
 import com.wip.dto.AttAchDto;
+import com.wip.dto.cond.AttAchCond;
 import com.wip.model.AttAchDomain;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -28,7 +29,7 @@ public interface AttAchDao {
      * 获取所有的附件信息
      * @return
      */
-    List<AttAchDto> getAtts();
+    List<AttAchDto> getAtts(AttAchCond attAchCond);
 
     /**
      * 获取附件总数

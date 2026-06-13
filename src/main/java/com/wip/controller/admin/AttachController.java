@@ -8,6 +8,7 @@ import com.wip.constant.Types;
 import com.wip.constant.WebConst;
 import com.wip.controller.BaseController;
 import com.wip.dto.AttAchDto;
+import com.wip.dto.cond.AttAchCond;
 import com.wip.exception.BusinessException;
 import com.wip.model.AttAchDomain;
 import com.wip.model.UserDomain;
@@ -19,6 +20,7 @@ import com.wip.utils.TaleUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -52,10 +54,19 @@ public class AttachController extends BaseController {
             int page,
             @ApiParam(name = "limit", value = "条数", required = false)
             @RequestParam(name = "limit", required = false, defaultValue = "12")
-            int limit
+            int limit,
+            @ApiParam(name = "type", value = "文件类型(image/file)", required = false)
+            @RequestParam(name = "type", required = false)
+            String type
     ) {
-        PageInfo<AttAchDto> atts = attAchService.getAtts(page, limit);
+        if (StringUtils.isBlank(type)) {
+            type = null;
+        }
+        AttAchCond attAchCond = new AttAchCond();
+        attAchCond.setFtype(type);
+        PageInfo<AttAchDto> atts = attAchService.getAtts(attAchCond, page, limit);
         request.setAttribute("attachs", atts);
+        request.setAttribute("type", type);
         request.setAttribute(Types.ATTACH_URL.getType(),Commons.site_option(Types.ATTACH_URL.getType(), Commons.site_url()));
         request.setAttribute("max_file_size", WebConst.MAX_FILE_SIZE / 1024);
         return "admin/attach";

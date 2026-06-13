@@ -67,5 +67,48 @@
     </div>
 </div>
 
+<div th:fragment="pageAdminNavType(pageInfo, type)" th:with="tq=${type != null and type != '' ? '&amp;type=' + type : ''}">
+    <div class="clearfix">
+        <ul class="pagination m-b-5 pull-right">
+
+            <th:block th:if="${pageInfo.pageNum != 1}">
+                <li>
+                    <a th:href="@{'?page='+${pageInfo.firstPage}+${tq}}">首页</a>
+                </li>
+            </th:block>
+
+            <li th:if="${pageInfo.hasPreviousPage}">
+                <a th:href="@{'?page='+${pageInfo.prePage}+${tq}}" aria-label="Previous">
+                    <i class="fa fa-angle-left"></i>&nbsp;上一页
+                </a>
+            </li>
+
+            <th:block th:each="nav : ${pageInfo.navigatepageNums}">
+                <li th:class="${nav==pageInfo.pageNum}?'active disabled':''">
+                    <a th:href="@{'?page='+${nav}+${tq}}" th:text="${nav}"></a>
+                </li>
+            </th:block>
+
+            <th:block th:if="${pageInfo.hasNextPage}">
+                <li>
+                    <a th:href="@{'?page='+${pageInfo.nextPage}+${tq}}" aria-label="Next">
+                        下一页&nbsp;<i class="fa fa-angle-right"></i>
+                    </a>
+                </li>
+            </th:block>
+
+            <th:block th:if="${pageInfo.pages != pageInfo.pageNum}">
+                <li>
+                    <a th:href="@{'?page='+${pageInfo.lastPage}+${tq}}">最后一页</a>
+                </li>
+            </th:block>
+
+            <li>
+                <span th:text="'共'+${pageInfo.pages}+'页'"></span>
+            </li>
+        </ul>
+    </div>
+</div>
+
 </body>
 </html>

@@ -50,6 +50,19 @@
                     <div class="col-sm-12">
                         <h4 class="page-title">文件管理</h4>
                     </div>
+                    <div class="col-sm-12 m-b-20">
+                        <ul class="nav nav-tabs">
+                            <li th:class="${type == null} ? 'active' : ''">
+                                <a th:href="@{/admin/attach}">全部</a>
+                            </li>
+                            <li th:class="${type == 'image'} ? 'active' : ''">
+                                <a th:href="@{/admin/attach(type='image')}">图片</a>
+                            </li>
+                            <li th:class="${type == 'file'} ? 'active' : ''">
+                                <a th:href="@{/admin/attach(type='file')}">文件</a>
+                            </li>
+                        </ul>
+                    </div>
                     <div class="row">
                         <div class="col-md-12 portlets">
                             <!-- Your awesome content goes here -->
@@ -102,7 +115,7 @@
                                     </div>
                                 </div>
                             </th:block>
-                            <div th:replace="comm/macros :: pageAdminNav(${attachs})"></div>
+                            <div th:replace="comm/macros :: pageAdminNavType(${attachs}, ${type})"></div>
                         </th:block>
                     </div>
                 </div>
