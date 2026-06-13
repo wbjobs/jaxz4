@@ -39,6 +39,22 @@
     .attach-img:hover {
         background-color: #f9f9f9;
     }
+
+    .attach-filter-tabs {
+        margin-bottom: 15px;
+    }
+
+    .attach-filter-tabs .nav-pills > li > a {
+        border-radius: 3px;
+        padding: 6px 15px;
+        font-size: 13px;
+    }
+
+    .attach-filter-tabs .nav-pills > li.active > a,
+    .attach-filter-tabs .nav-pills > li.active > a:hover,
+    .attach-filter-tabs .nav-pills > li.active > a:focus {
+        background-color: #5cb85c;
+    }
 </style>
 <body class="fixed-left">
 <div id="wrapper">
@@ -66,6 +82,20 @@
                         </div>
                     </div>
                     <div class="col-md-12 attach">
+                        <!-- 文件类型筛选 tabs -->
+                        <div class="attach-filter-tabs">
+                            <ul class="nav nav-pills">
+                                <li th:class="${type == null || type == ''} ? 'active' : ''">
+                                    <a th:href="@{/admin/attach}">全部</a>
+                                </li>
+                                <li th:class="${type == 'image'} ? 'active' : ''">
+                                    <a th:href="@{/admin/attach(type='image')}">图片</a>
+                                </li>
+                                <li th:class="${type == 'file'} ? 'active' : ''">
+                                    <a th:href="@{/admin/attach(type='file')}">文件</a>
+                                </li>
+                            </ul>
+                        </div>
                         <th:block th:if="${commons.is_empty(attachs)}">
                             <div class="row">
                                 <div class="col-md-4 text-center">
@@ -166,6 +196,19 @@
             }
         });
     }
+
+    // 分页链接保留 type 筛选参数
+    (function () {
+        var type = /*[[${type}]]*/ '';
+        if (type) {
+            $('.pagination a').each(function () {
+                var href = $(this).attr('href');
+                if (href && href.indexOf('page=') !== -1) {
+                    $(this).attr('href', href + '&type=' + encodeURIComponent(type));
+                }
+            });
+        }
+    })();
     /*]]>*/
 </script>
 </body>

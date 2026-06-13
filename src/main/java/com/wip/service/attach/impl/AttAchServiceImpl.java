@@ -10,6 +10,7 @@ import com.github.pagehelper.PageInfo;
 import com.wip.constant.ErrorConstant;
 import com.wip.dao.AttAchDao;
 import com.wip.dto.AttAchDto;
+import com.wip.dto.cond.AttAchCond;
 import com.wip.exception.BusinessException;
 import com.wip.model.AttAchDomain;
 import com.wip.service.attach.AttAchService;
@@ -42,6 +43,14 @@ public class AttAchServiceImpl implements AttAchService {
     public PageInfo<AttAchDto> getAtts(int pageNum, int pageSize) {
         PageHelper.startPage(pageNum, pageSize);
         List<AttAchDto> atts = attAchDao.getAtts();
+        return new PageInfo<>(atts);
+    }
+
+    @Override
+    @Cacheable(value = "attCaches", key = "'attsByCond' + #p0 + '-' + #p1")
+    public PageInfo<AttAchDto> getAtts(AttAchCond cond, int pageNum, int pageSize) {
+        PageHelper.startPage(pageNum, pageSize);
+        List<AttAchDto> atts = attAchDao.getAttsByCond(cond);
         return new PageInfo<>(atts);
     }
 

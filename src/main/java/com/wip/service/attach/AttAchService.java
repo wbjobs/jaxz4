@@ -7,6 +7,7 @@ package com.wip.service.attach;
 
 import com.github.pagehelper.PageInfo;
 import com.wip.dto.AttAchDto;
+import com.wip.dto.cond.AttAchCond;
 import com.wip.model.AttAchDomain;
 
 /**
@@ -27,6 +28,15 @@ public interface AttAchService {
      * @return
      */
     PageInfo<AttAchDto> getAtts(int pageNum, int pageSize);
+
+    /**
+     * 根据条件获取附件信息
+     * @param cond 查询条件
+     * @param pageNum
+     * @param pageSize
+     * @return
+     */
+    PageInfo<AttAchDto> getAtts(AttAchCond cond, int pageNum, int pageSize);
 
     /**
      * 通过ID获取附件信息
