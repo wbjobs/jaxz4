@@ -5,6 +5,7 @@
  **/
 package com.wip.dao;
 
+import com.wip.dto.ArchiveDto;
 import com.wip.dto.cond.ContentCond;
 import com.wip.model.ContentDomain;
 import com.wip.model.RelationShipDomain;
@@ -70,4 +71,10 @@ public interface ContentDao {
      * @return
      */
     List<ContentDomain> getArticleByTags(List<RelationShipDomain> cid);
+
+    /**
+     * 按年月归档，统计每个年月的文章数
+     * @return
+     */
+    List<ArchiveDto> getArticleDateList();
 }

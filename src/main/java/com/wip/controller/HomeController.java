@@ -5,6 +5,7 @@ import com.vdurmont.emoji.EmojiParser;
 import com.wip.constant.ErrorConstant;
 import com.wip.constant.Types;
 import com.wip.constant.WebConst;
+import com.wip.dto.ArchiveDto;
 import com.wip.dto.MetaDto;
 import com.wip.dto.cond.ContentCond;
 import com.wip.exception.BusinessException;
@@ -63,17 +64,10 @@ public class HomeController extends BaseController {
 
     @ApiOperation("归档内容页")
     @GetMapping(value = "/archives")
-    public String archives(
-            HttpServletRequest request,
-            @ApiParam(name = "page", value = "页数", required = false)
-            @RequestParam(name = "page", required = false, defaultValue = "1")
-            int page,
-            @ApiParam(name = "limit", value = "每页数量", required = false)
-            @RequestParam(name = "limit", required = false, defaultValue = "10")
-            int limit
-    ) {
-        PageInfo<ContentDomain> articles = contentService.getArticlesByCond(new ContentCond(), page, limit);
-        request.setAttribute("articles", articles);
+    public String archives(HttpServletRequest request) {
+        // 按年月分组的归档列表，每组含月份、文章数及该月文章
+        List<ArchiveDto> archives = contentService.getArchives();
+        request.setAttribute("archives", archives);
         return "blog/archives";
     }
 

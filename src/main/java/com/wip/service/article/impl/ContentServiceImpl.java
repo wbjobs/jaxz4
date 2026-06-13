@@ -13,6 +13,7 @@ import com.wip.constant.WebConst;
 import com.wip.dao.CommentDao;
 import com.wip.dao.ContentDao;
 import com.wip.dao.RelationShipDao;
+import com.wip.dto.ArchiveDto;
 import com.wip.dto.cond.ContentCond;
 import com.wip.exception.BusinessException;
 import com.wip.model.CommentDomain;
@@ -21,6 +22,7 @@ import com.wip.model.MetaDomain;
 import com.wip.model.RelationShipDomain;
 import com.wip.service.article.ContentService;
 import com.wip.service.meta.MetaService;
+import com.wip.utils.DateKit;
 import java.util.Collections;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +33,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 
 @Service
 public class ContentServiceImpl implements ContentService {
@@ -166,5 +172,34 @@ public class ContentServiceImpl implements ContentService {
             return contentDao.getArticleByTags(relationShip);
         }
         return Collections.emptyList();
+    }
+
+    @Override
+    @Cacheable(value = "articleCaches", key = "'archives'")
+    public List<ArchiveDto> getArchives() {
+        // 按年月分组统计文章数（DAO 层对 unix 时间戳 created 做 GROUP BY）
+        List<ArchiveDto> archives = contentDao.getArticleDateList();
+        if (CollectionUtils.isEmpty(archives)) {
+            return archives;
+        }
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy年MM月");
+        for (ArchiveDto archive : archives) {
+            try {
+                // 将“2024年03月”解析为该月起止时间戳，复用按条件查询取出该月的文章列表
+                Date date = sdf.parse(archive.getDate());
+                Calendar calendar = Calendar.getInstance();
+                calendar.setTime(date);
+                int startTime = DateKit.getUnixTimeByDate(calendar.getTime());
+                calendar.add(Calendar.MONTH, 1);
+                int endTime = DateKit.getUnixTimeByDate(calendar.getTime()) - 1;
+                ContentCond cond = new ContentCond();
+                cond.setStartTime(startTime);
+                cond.setEndTime(endTime);
+                archive.setArticles(contentDao.getArticleByCond(cond));
+            } catch (ParseException e) {
+                // 年月解析异常时跳过该分组的文章填充
+            }
+        }
+        return archives;
     }
 }

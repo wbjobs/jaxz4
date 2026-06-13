@@ -178,4 +178,15 @@
             #{param.cid, jdbcType=INTEGER}
         </foreach>
     </select>
+
+    <!--按年月归档：统计每个年月的文章数（created 为 unix 时间戳）-->
+    <select id="getArticleDateList" resultType="com.wip.dto.ArchiveDto">
+        SELECT
+          FROM_UNIXTIME(c.created, '%Y年%m月') AS date,
+          COUNT(*) AS count
+        FROM
+          <include refid="BASE_TABLE"/> AS c
+        GROUP BY date
+        ORDER BY date DESC
+    </select>
 </mapper>
