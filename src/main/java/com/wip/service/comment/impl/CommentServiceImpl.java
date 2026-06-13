@@ -18,6 +18,8 @@ import com.wip.service.comment.CommentService;
 import com.wip.utils.DateKit;
 import com.wip.utils.TaleUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -30,6 +32,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class CommentServiceImpl implements CommentService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(CommentServiceImpl.class);
 
     @Autowired
     private CommentDao commentDao;
@@ -144,5 +148,39 @@ public class CommentServiceImpl implements CommentService {
         if (null == coid)
             throw BusinessException.withErrorCode(ErrorConstant.Common.PARAM_IS_EMPTY);
         commentDao.deleteComment(coid);
+    }
+
+    @Override
+    @CacheEvict(value = "commentCache", allEntries = true)
+    public int batchOperate(List<Integer> coids, String action) {
+        if (null == coids || coids.isEmpty()) {
+            throw BusinessException.withErrorCode(ErrorConstant.Common.PARAM_IS_EMPTY);
+        }
+        if (!STATUS_MAP.containsKey(action) && !"delete".equals(action)) {
+            throw BusinessException.withErrorCode("不支持的操作类型: " + action);
+        }
+
+        int successCount = 0;
+        for (Integer coid : coids) {
+            try {
+                CommentDomain comment = commentDao.getCommentById(coid);
+                if (null == comment) {
+                    LOGGER.info("评论批量操作跳过: coid={}, 原因=评论不存在", coid);
+                    continue;
+                }
+                if ("delete".equals(action)) {
+                    commentDao.deleteComment(coid);
+                    LOGGER.info("评论批量删除成功: coid={}", coid);
+                } else {
+                    commentDao.updateCommentStatus(coid, action);
+                    LOGGER.info("评论批量状态更新成功: coid={}, action={}", coid, action);
+                }
+                successCount++;
+            } catch (Exception e) {
+                LOGGER.error("评论批量操作失败: coid={}, action={}, error={}", coid, action, e.getMessage());
+            }
+        }
+        LOGGER.info("评论批量操作完成: action={}, total={}, success={}", action, coids.size(), successCount);
+        return successCount;
     }
 }

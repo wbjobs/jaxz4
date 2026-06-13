@@ -12,9 +12,23 @@
                         <h4 class="page-title">评论管理</h4>
                     </div>
                     <div class="col-md-12">
+                        <!-- 批量操作栏 -->
+                        <div class="form-inline m-b-10" style="margin-bottom: 10px;">
+                            <button type="button" class="btn btn-success btn-sm waves-effect waves-light" onclick="batchAction('approved')">
+                                <i class="fa fa-check-square-o"></i> 批量通过
+                            </button>
+                            <button type="button" class="btn btn-warning btn-sm waves-effect waves-light" onclick="batchAction('not_audit')">
+                                <i class="fa fa-eye-slash"></i> 批量设为未审核
+                            </button>
+                            <button type="button" class="btn btn-danger btn-sm waves-effect waves-light" onclick="batchAction('delete')">
+                                <i class="fa fa-trash-o"></i> 批量删除
+                            </button>
+                            <span id="selected-count" style="margin-left: 10px; color: #999;"></span>
+                        </div>
                         <table class="table table-striped table-bordered">
                             <thead>
                             <tr>
+                                <th width="30"><input type="checkbox" id="selectAll" title="全选/取消全选"></th>
                                 <th>评论内容</th>
                                 <th>评论人</th>
                                 <th>评论时间</th>
@@ -27,6 +41,7 @@
                             <tbody>
                             <th:block th:each="comment : ${comments.list}">
                                 <tr th:attr="cid=${comment.coid}">
+                                    <td><input type="checkbox" class="comment-checkbox" th:value="${comment.coid}"></td>
                                     <td>
                                         <a th:href="@{${commons.site_url('/detail/')}+${comment.cid}+'#comments-content'}"
                                            target="_blank" th:utext="${commons.article(comment.content)}"></a>
@@ -74,6 +89,66 @@
 <script type="text/javascript">
     /*<![CDATA[*/
     var tale = new $.tale();
+
+    // 全选/取消全选
+    $('#selectAll').on('change', function () {
+        var checked = $(this).prop('checked');
+        $('.comment-checkbox').prop('checked', checked);
+        updateSelectedCount();
+    });
+
+    // 单个复选框变化时更新选中数
+    $(document).on('change', '.comment-checkbox', function () {
+        var total = $('.comment-checkbox').length;
+        var checked = $('.comment-checkbox:checked').length;
+        $('#selectAll').prop('checked', checked === total && total > 0);
+        updateSelectedCount();
+    });
+
+    function updateSelectedCount() {
+        var count = $('.comment-checkbox:checked').length;
+        $('#selected-count').text(count > 0 ? ('已选中 ' + count + ' 条') : '');
+    }
+
+    function getSelectedCoids() {
+        var coids = [];
+        $('.comment-checkbox:checked').each(function () {
+            coids.push($(this).val());
+        });
+        return coids;
+    }
+
+    function batchAction(action) {
+        var coids = getSelectedCoids();
+        if (coids.length === 0) {
+            tale.alertError('请先选择要操作的评论');
+            return;
+        }
+
+        var actionMap = {
+            'approved': '批量审核通过',
+            'not_audit': '批量设为未审核',
+            'delete': '批量删除'
+        };
+        var actionName = actionMap[action] || action;
+
+        tale.alertConfirm({
+            title: '确定对选中的 ' + coids.length + ' 条评论执行【' + actionName + '】吗?',
+            then: function () {
+                tale.post({
+                    url: '/admin/comments/batch',
+                    data: {coids: coids.join(','), action: action},
+                    success: function (result) {
+                        if (result && result.code == 'success') {
+                            tale.alertOkAndReload(actionName + '完成，成功处理 ' + result.data + ' 条');
+                        } else {
+                            tale.alertError(result.msg || '操作失败');
+                        }
+                    }
+                });
+            }
+        });
+    }
 
     function delComment(coid) {
         tale.alertConfirm({

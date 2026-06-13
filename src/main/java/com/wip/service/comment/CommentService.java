@@ -58,4 +58,12 @@ public interface CommentService {
      */
     void deleteComment(Integer id);
 
+    /**
+     * 批量操作评论
+     * @param coids   评论ID列表
+     * @param action  操作类型：approved / not_audit / delete
+     * @return 成功处理的条数
+     */
+    int batchOperate(List<Integer> coids, String action);
+
 }

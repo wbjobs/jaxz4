@@ -15,6 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletRequest;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Api("评论相关接口")
 @Controller
@@ -91,5 +94,41 @@ public class CommentController extends BaseController {
             return APIResponse.fail(e.getMessage());
         }
         return APIResponse.success();
+    }
+
+    @ApiOperation("批量操作评论")
+    @PostMapping(value = "/batch")
+    @ResponseBody
+    public APIResponse batchOperate(
+            HttpServletRequest request,
+            @ApiParam(name = "coids", value = "评论主键列表", required = true)
+            @RequestParam(name = "coids", required = true)
+            String coids,
+            @ApiParam(name = "action", value = "操作类型：approved/not_audit/delete", required = true)
+            @RequestParam(name = "action", required = true)
+            String action
+    ) {
+        try {
+            if (!"approved".equals(action) && !"not_audit".equals(action) && !"delete".equals(action)) {
+                return APIResponse.fail("不支持的操作类型: " + action);
+            }
+
+            List<Integer> coidList = Arrays.stream(coids.split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .map(Integer::valueOf)
+                    .collect(Collectors.toList());
+
+            if (coidList.isEmpty()) {
+                return APIResponse.fail("请选择要操作的评论");
+            }
+
+            int successCount = commentService.batchOperate(coidList, action);
+            return APIResponse.success(successCount);
+        } catch (Exception e) {
+            e.printStackTrace();
+            LOGGER.error(e.getMessage());
+            return APIResponse.fail(e.getMessage());
+        }
     }
 }
