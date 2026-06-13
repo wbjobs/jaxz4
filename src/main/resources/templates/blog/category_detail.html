@@ -5,6 +5,28 @@
 <header th:replace="blog/layout::headerFragment(${title},${active})"></header>
 <body>
 <div layout:fragment="content">
+    <style>
+        .posts-collapse .post-cover-link-sm {
+            float: left;
+            margin-right: 12px;
+        }
+
+        .post-cover-img-sm, .post-cover-placeholder-sm {
+            display: block;
+            width: 60px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .post-cover-placeholder-sm {
+            background-color: #e0e3e8;
+        }
+
+        .posts-collapse article.post {
+            overflow: hidden;
+        }
+    </style>
     <div class="content-wrap">
         <div id="content" class="content">
             <div class="post-block category" style="opacity: 1; display: block;">
@@ -14,6 +36,11 @@
                     </div>
                     <th:block th:if="${articles}">
                         <article class="post post-type-normal" th:each="article : ${articles}">
+                            <a th:href="@{'/detail/' + ${article.cid}}" class="post-cover-link-sm">
+                                <img th:if="${!#strings.isEmpty(article.titlePic)}" class="post-cover-img-sm"
+                                     th:src="${article.titlePic}" th:alt="${article.title}"/>
+                                <span th:unless="${!#strings.isEmpty(article.titlePic)}" class="post-cover-placeholder-sm"></span>
+                            </a>
                             <header class="post-header" style="opacity: 1; display: block; transform: translateY(0px);">
                                 <h2 class="post-title">
                                     <a class="post-title-link" th:href="@{'/detail/' + ${article.cid}}" itemprop="url">
