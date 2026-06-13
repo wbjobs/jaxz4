@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/web/thymeleaf/layout"
+      layout:decorator="blog/layout" th:with="title='友情链接 |',active='links'">
+<header th:replace="blog/layout::headerFragment(${title},${active})"></header>
+<body>
+<div layout:fragment="content">
+    <div class="content-wrap">
+        <div id="content" class="content">
+            <div id="posts" class="posts-expand">
+                <div class="category-all-page">
+                    <header class="post-header" style="opacity: 1; display: block; transform: translateY(0px);">
+                        <h1 class="post-title" itemprop="name headline">友情链接</h1>
+                    </header>
+                    <div class="category-all-title">
+                        目前共计 <th:block th:text="${linkCount}"></th:block> 个友链
+                    </div>
+                    <th:block th:if="${links}">
+                        <div th:each="link : ${links}" class="category-all">
+                            <ul class="category-list">
+                                <li class="category-list-item">
+                                    <a class="category-list-link" th:href="@{${link.slug}}" target="_blank" rel="noopener">
+                                        <th:block th:text="${link.name}"></th:block>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </th:block>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -133,6 +133,18 @@ public class HomeController extends BaseController {
         return "blog/tags_detail";
     }
 
+    @ApiOperation("友情链接页")
+    @GetMapping(value = "/links")
+    public String links(HttpServletRequest request) {
+        // 获取友链
+        List<MetaDto> links = metaService.getMetaList(Types.LINK.getType(), null, WebConst.MAX_POSTS);
+        // 友链总数
+        Long linkCount = metaService.getMetasCountByType(Types.LINK.getType());
+        request.setAttribute("links", links);
+        request.setAttribute("linkCount", linkCount);
+        return "blog/links";
+    }
+
     @GetMapping(value = "/about")
     public String about() {
         return "blog/about";
