@@ -11,12 +11,15 @@ import com.wip.dao.AttAchDao;
 import com.wip.dao.CommentDao;
 import com.wip.dao.ContentDao;
 import com.wip.dao.MetaDao;
+import com.wip.dto.MetaDto;
 import com.wip.dto.StatisticsDto;
 import com.wip.dto.cond.CommentCond;
 import com.wip.dto.cond.ContentCond;
 import com.wip.model.CommentDomain;
 import com.wip.model.ContentDomain;
+import com.wip.service.meta.MetaService;
 import com.wip.service.site.SiteService;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +27,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class SiteServiceImpl implements SiteService {
@@ -41,6 +45,9 @@ public class SiteServiceImpl implements SiteService {
 
     @Autowired
     private AttAchDao attAchDao;
+
+    @Autowired
+    private MetaService metaService;
 
 
 
@@ -94,5 +101,19 @@ public class SiteServiceImpl implements SiteService {
         rs.setAttachs(attAches);
         LOGGER.debug("Exit recentStatistics method");
         return rs;
+    }
+
+    @Override
+    @Cacheable(value = "siteCache", key = "'tagCloud_' + #p0")
+    public List<MetaDto> getTagCloud(int limit) {
+        LOGGER.debug("Enter getTagCloud method: limit={}", limit);
+        // 按文章数降序获取标签列表（已通过 LEFT JOIN t_relationships 统计文章数）
+        List<MetaDto> tags = metaService.getMetaList(Types.TAG.getType(), "count desc, a.mid desc", limit);
+        // 过滤掉 name 为空的标签，并只保留有文章关联的标签
+        List<MetaDto> result = tags.stream()
+                .filter(tag -> StringUtils.isNotBlank(tag.getName()) && tag.getCount() > 0)
+                .collect(Collectors.toList());
+        LOGGER.debug("Exit getTagCloud method, result size={}", result.size());
+        return result;
     }
 }

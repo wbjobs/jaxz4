@@ -110,11 +110,14 @@ public class BaseInterceptor implements HandlerInterceptor {
         StatisticsDto statistics = siteService.getStatistics();
         // 获取友情链接
         List<MetaDto> links = metaService.getMetaList(Types.LINK.getType(),null,WebConst.MAX_POSTS);
+        // 获取标签云（最多30个，按文章数降序）
+        List<MetaDto> tagCloud = siteService.getTagCloud(30);
 
         session.setAttribute("categoryCount",categoryCount);
         session.setAttribute("tagCount",tagCount);
         session.setAttribute("articleCount",statistics.getArticles());
         session.setAttribute("links",links);
+        session.setAttribute("tagCloud",tagCloud);
         request.setAttribute("commons", commons);
         request.setAttribute("option", ov);
         request.setAttribute("adminCommons", adminCommons);

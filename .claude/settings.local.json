@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/61910/IdeaProjects/**)",
+      "Bash(mvn compile:*)"
+    ]
+  }
+}

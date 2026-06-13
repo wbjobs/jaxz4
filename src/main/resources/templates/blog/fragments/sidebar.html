@@ -88,6 +88,21 @@
                 </div>
                 <div class="links-of-blogroll motion-element links-of-blogroll-inline">
                     <div class="links-of-blogroll-title">
+                        <i class="fa fa-fw fa-tags"></i>
+                        标签云
+                    </div>
+                    <div class="tag-cloud-sidebar" style="padding: 5px 0;">
+                        <th:block th:if="${session.tagCloud != null and !session.tagCloud.isEmpty()}">
+                            <th:block th:each="tag : ${session.tagCloud}">
+                                <a th:href="@{'/tags/' + ${tag.name}}"
+                                   th:style="'font-size:' + ${12 + (tag.count * 12 / session.tagCloud[0].count)} + 'px;color:#555;display:inline-block;margin:3px 5px;text-decoration:none;'"
+                                   th:text="${tag.name}"></a>
+                            </th:block>
+                        </th:block>
+                    </div>
+                </div>
+                <div class="links-of-blogroll motion-element links-of-blogroll-inline">
+                    <div class="links-of-blogroll-title">
                         <i class="fa  fa-fw fa-link"></i>
                         友情链接
                     </div>
