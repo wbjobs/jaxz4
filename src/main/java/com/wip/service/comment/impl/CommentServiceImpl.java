@@ -24,8 +24,12 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -114,6 +118,15 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
+    @Cacheable(value = "commentCache", key = "'commentsTreeByCId_' + #p0")
+    public List<CommentDomain> getCommentsTreeByCId(Integer cid) {
+        if (null == cid)
+            throw BusinessException.withErrorCode(ErrorConstant.Common.PARAM_IS_EMPTY);
+        List<CommentDomain> comments = commentDao.getCommentByCId(cid);
+        return assembleCommentTree(comments);
+    }
+
+    @Override
     @Cacheable(value = "commentCache", key = "'commentsByCond_'+ #p1")
     public PageInfo<CommentDomain> getCommentsByCond(CommentCond commentCond, int pageNum, int pageSize) {
         if (null == commentCond)
@@ -144,5 +157,69 @@ public class CommentServiceImpl implements CommentService {
         if (null == coid)
             throw BusinessException.withErrorCode(ErrorConstant.Common.PARAM_IS_EMPTY);
         commentDao.deleteComment(coid);
+    }
+
+    /**
+     * 将扁平的评论列表按 parent 组装成最多两级的评论树。
+     * 一级评论放入返回列表，二级及更深的回复统一挂到其顶级评论的 children 下，
+     * 从而保证最多两级嵌套，避免层级过深。
+     *
+     * @param comments 扁平评论列表（已按 created 排序）
+     * @return 顶级评论列表
+     */
+    private List<CommentDomain> assembleCommentTree(List<CommentDomain> comments) {
+        if (comments == null || comments.isEmpty()) {
+            return comments;
+        }
+
+        // 以 coid 为键建立索引，并初始化每条评论的子评论容器
+        Map<Integer, CommentDomain> commentMap = new HashMap<>();
+        for (CommentDomain comment : comments) {
+            comment.setChildren(new ArrayList<>());
+            commentMap.put(comment.getCoid(), comment);
+        }
+
+        List<CommentDomain> roots = new ArrayList<>();
+        for (CommentDomain comment : comments) {
+            CommentDomain topParent = findTopParent(commentMap, comment);
+            if (null == topParent) {
+                // 一级评论
+                roots.add(comment);
+            } else {
+                // 二级评论：超过两级的回复也归并到顶级评论下展示
+                topParent.getChildren().add(comment);
+            }
+        }
+        return roots;
+    }
+
+    /**
+     * 沿 parent 向上查找评论的顶级父评论。
+     * 若评论本身即为一级评论（无 parent、parent 为 0 或 parent 已不存在/未审核），返回 null。
+     *
+     * @param commentMap coid 到评论的索引
+     * @param comment    当前评论
+     * @return 顶级父评论，或 null
+     */
+    private CommentDomain findTopParent(Map<Integer, CommentDomain> commentMap, CommentDomain comment) {
+        Integer parentId = comment.getParent();
+        if (null == parentId || parentId == 0 || !commentMap.containsKey(parentId)) {
+            return null;
+        }
+
+        CommentDomain current = commentMap.get(parentId);
+        // 防御性处理：若 parent 引用形成环，借助 visited 终止循环
+        Set<Integer> visited = new HashSet<>();
+        visited.add(comment.getCoid());
+        while (true) {
+            if (!visited.add(current.getCoid())) {
+                return current;
+            }
+            Integer pid = current.getParent();
+            if (null == pid || pid == 0 || !commentMap.containsKey(pid)) {
+                return current;
+            }
+            current = commentMap.get(pid);
+        }
     }
 }

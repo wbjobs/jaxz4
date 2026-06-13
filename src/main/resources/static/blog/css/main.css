@@ -3190,3 +3190,8 @@ span.highlighted {
   margin: 0 .75em 0 0;
   color: rgba(0,0,0,.4);
 }
+.comments .comment .comment-children {
+  margin: .5em 0 0 1em;
+  padding-left: 1em;
+  border-left: 2px solid rgba(34,36,38,.1);
+}

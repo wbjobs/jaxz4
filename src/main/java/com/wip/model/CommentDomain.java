@@ -5,6 +5,8 @@
  **/
 package com.wip.model;
 
+import java.util.List;
+
 /**
  * 评论表
  */
@@ -66,6 +68,10 @@ public class CommentDomain {
      * 评论内容
      */
     private String content;
+    /**
+     * 子评论（仅用于前台展示时组装的评论树，非数据库字段）
+     */
+    private List<CommentDomain> children;
 
     public Integer getCoid() {
         return coid;
@@ -177,5 +183,13 @@ public class CommentDomain {
 
     public void setIp(String ip) {
         this.ip = ip;
+    }
+
+    public List<CommentDomain> getChildren() {
+        return children;
+    }
+
+    public void setChildren(List<CommentDomain> children) {
+        this.children = children;
     }
 }

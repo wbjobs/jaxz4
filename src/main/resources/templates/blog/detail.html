@@ -60,6 +60,23 @@
                                 <span class="date" th:text="${commons.fmtdate(comment.created, 'yyyy-MM-dd HH:mm')}"></span>
                             </div>
                             <div class="text" th:text="${comment.content}"></div>
+                            <!-- 二级评论（回复），最多两级嵌套 -->
+                            <div class="comment-children" th:if="${not #lists.isEmpty(comment.children)}">
+                                <div th:each="reply : ${comment.children}" class="comment">
+                                    <a class="avatar">
+                                        <img th:src="@{/blog/image/avatar.png}">
+                                    </a>
+                                    <div class="content">
+                                        <a th:href="${reply.url}" target="_blank" class="author">
+                                            <span th:text="${reply.author}"></span>
+                                        </a>
+                                        <div class="metadata">
+                                            <span class="date" th:text="${commons.fmtdate(reply.created, 'yyyy-MM-dd HH:mm')}"></span>
+                                        </div>
+                                        <div class="text" th:text="${reply.content}"></div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </th:block>

@@ -30,6 +30,14 @@ public interface CommentService {
     List<CommentDomain> getCommentsByCId(Integer cid);
 
     /**
+     * 通过文章ID获取评论，并按 parent 组装成最多两级的评论树（供前台展示）
+     * 超过两级的回复会被归并到顶级评论下，作为二级评论展示
+     * @param cid
+     * @return 顶级评论列表，每个顶级评论的子评论挂在其 children 中
+     */
+    List<CommentDomain> getCommentsTreeByCId(Integer cid);
+
+    /**
      * 根据条件获取评论列表
      * @param commentCond   查询条件
      * @param pageNum       分页参数 第几页
