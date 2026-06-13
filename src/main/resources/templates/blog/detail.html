@@ -48,7 +48,8 @@
             <div id="comments-content" class="segment">
                 <h3 class="dividing">评论</h3>
                 <th:block th:if="${comments}">
-                    <div th:each="comment : ${comments}" class="comment">
+                    <!-- 一级评论 -->
+                    <div th:each="comment : ${comments}" class="comment" th:attr="data-coid=${comment.coid}">
                         <a class="avatar">
                             <img th:src="@{/blog/image/avatar.png}">
                         </a>
@@ -60,6 +61,26 @@
                                 <span class="date" th:text="${commons.fmtdate(comment.created, 'yyyy-MM-dd HH:mm')}"></span>
                             </div>
                             <div class="text" th:text="${comment.content}"></div>
+                            <a class="reply-btn" href="javascript:void(0)" th:attr="onclick='replyTo(' + ${comment.coid} + ')'">回复</a>
+
+                            <!-- 二级评论（子评论） -->
+                            <div th:if="${comment.children != null and !comment.children.isEmpty()}" class="comment-children">
+                                <div th:each="child : ${comment.children}" class="comment comment-child">
+                                    <a class="avatar">
+                                        <img th:src="@{/blog/image/avatar.png}">
+                                    </a>
+                                    <div class="content">
+                                        <a th:href="${child.url}" target="_blank" class="author">
+                                            <span th:text="${child.author}"></span>
+                                        </a>
+                                        <div class="metadata">
+                                            <span class="date" th:text="${commons.fmtdate(child.created, 'yyyy-MM-dd HH:mm')}"></span>
+                                        </div>
+                                        <div class="text" th:text="${child.content}"></div>
+                                        <a class="reply-btn" href="javascript:void(0)" th:attr="onclick='replyTo(' + ${comment.coid} + ')'">回复</a>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </th:block>
@@ -89,5 +110,74 @@
         </div>
     </div>
 </div>
+
+<!-- 嵌套评论样式 -->
+<style>
+    .comment-children {
+        margin-left: 48px;
+        border-left: 2px solid #e8e8e8;
+        padding-left: 16px;
+        margin-top: 12px;
+    }
+    .comment-child {
+        margin-bottom: 12px;
+        padding-top: 8px;
+    }
+    .comment-child .avatar img {
+        width: 28px;
+        height: 28px;
+    }
+    .reply-btn {
+        display: inline-block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: #999;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    .reply-btn:hover {
+        color: #333;
+    }
+    .replying-hint {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 8px;
+    }
+    .replying-hint .cancel-reply {
+        color: #c00;
+        cursor: pointer;
+        margin-left: 8px;
+    }
+</style>
+
+<script th:inline="javascript">
+    /**
+     * 回复指定评论（设置父评论ID并滚动到表单）
+     */
+    function replyTo(coid) {
+        $("#coid").val(coid);
+        // 显示回复提示
+        var hint = $("#replying-hint");
+        if (hint.length === 0) {
+            $("#coid").parent().prepend('<div id="replying-hint" class="replying-hint">正在回复评论 #' + coid + ' <span class="cancel-reply" onclick="cancelReply()">取消</span></div>');
+        } else {
+            hint.html('正在回复评论 #' + coid + ' <span class="cancel-reply" onclick="cancelReply()">取消</span>');
+        }
+        // 滚动到评论表单
+        $('html, body').animate({
+            scrollTop: $(".comment-form").offset().top - 80
+        }, 300);
+        $("#comment-content").focus();
+    }
+
+    /**
+     * 取消回复（恢复为发表新评论）
+     */
+    function cancelReply() {
+        $("#coid").val('');
+        $("#replying-hint").remove();
+    }
+</script>
+
 </body>
 </html>

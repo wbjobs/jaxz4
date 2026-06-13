@@ -30,6 +30,13 @@ public interface CommentService {
     List<CommentDomain> getCommentsByCId(Integer cid);
 
     /**
+     * 通过文章ID获取评论树（最多两级嵌套）
+     * @param cid 文章ID
+     * @return 树形评论列表
+     */
+    List<CommentDomain> getCommentTreeByCId(Integer cid);
+
+    /**
      * 根据条件获取评论列表
      * @param commentCond   查询条件
      * @param pageNum       分页参数 第几页

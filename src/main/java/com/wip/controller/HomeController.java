@@ -151,8 +151,8 @@ public class HomeController extends BaseController {
 
         // 更新文章的点击量
         this.updateArticleHits(article.getCid(),article.getHits());
-        // 获取评论
-        List<CommentDomain> comments = commentService.getCommentsByCId(cid);
+        // 获取评论（树形结构，最多两级嵌套）
+        List<CommentDomain> comments = commentService.getCommentTreeByCId(cid);
         request.setAttribute("comments", comments);
 
         return "blog/detail";

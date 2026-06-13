@@ -24,6 +24,8 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -111,6 +113,68 @@ public class CommentServiceImpl implements CommentService {
         if (null == cid)
             throw BusinessException.withErrorCode(ErrorConstant.Common.PARAM_IS_EMPTY);
         return commentDao.getCommentByCId(cid);
+    }
+
+    @Override
+    @Cacheable(value = "commentCache", key = "'commentTreeByCId_' + #p0")
+    public List<CommentDomain> getCommentTreeByCId(Integer cid) {
+        if (null == cid)
+            throw BusinessException.withErrorCode(ErrorConstant.Common.PARAM_IS_EMPTY);
+
+        List<CommentDomain> flatComments = commentDao.getCommentByCId(cid);
+        if (flatComments == null || flatComments.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // 用 LinkedHashMap 按 coid 建索引，保持插入顺序
+        Map<Integer, CommentDomain> commentMap = new LinkedHashMap<>();
+        for (CommentDomain comment : flatComments) {
+            comment.setChildren(new ArrayList<>());
+            comment.setLevel(1);
+            commentMap.put(comment.getCoid(), comment);
+        }
+
+        List<CommentDomain> rootComments = new ArrayList<>();
+
+        for (CommentDomain comment : flatComments) {
+            Integer parentId = comment.getParent();
+            if (parentId == null || parentId == 0 || !commentMap.containsKey(parentId)) {
+                // 无父评论 → 一级评论
+                comment.setLevel(1);
+                rootComments.add(comment);
+            } else {
+                // 有父评论 → 挂到父评论的 children 下
+                CommentDomain parent = commentMap.get(parentId);
+                // 如果父评论已经是二级（即父评论的 parent 不为空），则当前评论也作为二级展示
+                // 最多两级：父评论是一级，当前评论作为二级
+                if (parent.getLevel() != null && parent.getLevel() >= 2) {
+                    // 父评论本身是二级回复，当前评论挂到父评论所在的根评论下作为二级
+                    CommentDomain root = findRootComment(parent, commentMap);
+                    comment.setLevel(2);
+                    root.getChildren().add(comment);
+                } else {
+                    // 父评论是一级，当前评论作为二级
+                    comment.setLevel(2);
+                    parent.getChildren().add(comment);
+                }
+            }
+        }
+
+        return rootComments;
+    }
+
+    /**
+     * 向上查找根评论（一级评论）
+     */
+    private CommentDomain findRootComment(CommentDomain current, Map<Integer, CommentDomain> commentMap) {
+        while (current.getParent() != null && current.getParent() != 0 && commentMap.containsKey(current.getParent())) {
+            CommentDomain parent = commentMap.get(current.getParent());
+            if (parent.getLevel() != null && parent.getLevel() == 1) {
+                return parent;
+            }
+            current = parent;
+        }
+        return current;
     }
 
     @Override
