@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3:*)",
+      "Bash(printf %s '#!/usr/bin/env python3:*)",
+      "Read(//tmp/**)",
+      "Bash(python /tmp/writefile.py \"C:\\\\Users\\\\61910\\\\.claude\\\\plans\\\\effervescent-knitting-wombat-agent-af08145adfa46e13a.md\")",
+      "Bash(mvn compile:*)"
+    ]
+  }
+}

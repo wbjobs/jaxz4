@@ -29,7 +29,9 @@ import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.net.URLEncoder;
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Api("博客前台页面")
 @Controller
@@ -154,6 +156,17 @@ public class HomeController extends BaseController {
         // 获取评论
         List<CommentDomain> comments = commentService.getCommentsByCId(cid);
         request.setAttribute("comments", comments);
+
+        // 相关推荐
+        List<ContentDomain> relatedArticles = Collections.emptyList();
+        if (StringUtils.isNotBlank(article.getTags())) {
+            relatedArticles = contentService.getRelatedArticles(article.getTags(), 5)
+                    .stream()
+                    .filter(a -> !a.getCid().equals(cid))
+                    .limit(5)
+                    .collect(Collectors.toList());
+        }
+        request.setAttribute("relatedArticles", relatedArticles);
 
         return "blog/detail";
     }

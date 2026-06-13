@@ -87,6 +87,28 @@
                 </div>
             </div>
         </div>
+        <!-- 相关推荐 -->
+        <div th:if="${relatedArticles != null and !relatedArticles.isEmpty()}"
+             class="post-block" style="opacity: 1; display: block; margin-top: 30px;">
+            <div id="posts" class="posts-collapse">
+                <div class="collection-title" style="opacity: 1; display: block;">
+                    <h1 style="margin:0 0 0 20px;">相关推荐<small style="margin-left: 5px;">recommend</small></h1>
+                </div>
+                <article class="post post-type-normal" th:each="related : ${relatedArticles}">
+                    <header class="post-header" style="opacity: 1; display: block;">
+                        <h2 class="post-title">
+                            <a class="post-title-link" th:href="@{'/detail/' + ${related.cid}}" itemprop="url">
+                                <span itemprop="name" th:text="${related.title}"></span>
+                            </a>
+                        </h2>
+                        <div class="post-meta">
+                            <time class="post-time" itemprop="dateCreated"
+                                  th:text="${commons.fmtdate(related.created, 'MM-dd')}"></time>
+                        </div>
+                    </header>
+                </article>
+            </div>
+        </div>
     </div>
 </div>
 </body>

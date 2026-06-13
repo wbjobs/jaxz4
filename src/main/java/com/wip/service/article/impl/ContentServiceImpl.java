@@ -21,7 +21,9 @@ import com.wip.model.MetaDomain;
 import com.wip.model.RelationShipDomain;
 import com.wip.service.article.ContentService;
 import com.wip.service.meta.MetaService;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
@@ -166,5 +168,24 @@ public class ContentServiceImpl implements ContentService {
             return contentDao.getArticleByTags(relationShip);
         }
         return Collections.emptyList();
+    }
+
+    @Override
+    @Cacheable(value = "articleCaches", key = "'relatedArticles_' + #p0 + '_' + #p1")
+    public List<ContentDomain> getRelatedArticles(String tags, int limit) {
+        if (StringUtils.isBlank(tags)) {
+            return Collections.emptyList();
+        }
+        if (limit < 0 || limit > 10) {
+            limit = 5;
+        }
+        List<String> tagList = Arrays.stream(tags.split(","))
+                .map(String::trim)
+                .filter(StringUtils::isNotBlank)
+                .collect(Collectors.toList());
+        if (CollectionUtils.isEmpty(tagList)) {
+            return Collections.emptyList();
+        }
+        return contentDao.getRelatedArticles(tagList, limit + 1);
     }
 }

@@ -70,4 +70,12 @@ public interface ContentDao {
      * @return
      */
     List<ContentDomain> getArticleByTags(List<RelationShipDomain> cid);
+
+    /**
+     * 根据标签获取相关推荐文章，按热度降序
+     * @param tags  标签名列表
+     * @param limit 最大返回数
+     * @return 匹配的文章列表
+     */
+    List<ContentDomain> getRelatedArticles(@Param("tags") List<String> tags, @Param("limit") int limit);
 }

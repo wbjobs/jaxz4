@@ -178,4 +178,18 @@
             #{param.cid, jdbcType=INTEGER}
         </foreach>
     </select>
+
+    <!--根据标签获取相关推荐文章，按热度降序-->
+    <select id="getRelatedArticles" resultType="com.wip.model.ContentDomain">
+        SELECT
+          <include refid="BASE_COLUMN"/>
+        FROM
+          <include refid="BASE_TABLE"/> AS c
+        WHERE
+        <foreach collection="tags" item="tag" separator=" OR " open="(" close=")">
+            c.tags LIKE CONCAT('%', #{tag}, '%')
+        </foreach>
+        ORDER BY c.hits DESC
+        LIMIT #{limit}
+    </select>
 </mapper>
